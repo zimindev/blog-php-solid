@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOLID in PHP: Five Principles in Plain Words | Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://blog.zimin.dev/php-solid-principles-simple-examples/">
+  <style>
+    /* demo page: background, font and form controls */
+    :root { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; font: 1rem/1.5 system-ui, sans-serif; color: #e6edf3; background: #0d1117; }
+    a { color: #79c0ff; }
+    code { padding: 2px 6px; background: #21262d; border-radius: 5px; }
+    button { padding: 11px 20px; font: inherit; color: #fff; background: #1f6feb; border: 0; border-radius: 10px; cursor: pointer; }
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { padding: 10px 12px; font: inherit; border: 2px solid #484f58; border-radius: 10px; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<label for="code">Change the code and press Run (or Ctrl+Enter)</label>
+<textarea id="code" rows="16" spellcheck="false" autocapitalize="off">&lt;?php
+interface PaymentGateway { public function charge(int $cents): bool; }
+interface Notifier { public function notify(string $text): void; }
+
+final class Checkout
+{
+    public function __construct(private PaymentGateway $gateway, private Notifier $notifier) {}
+
+    public function pay(int $cents): bool
+    {
+        $ok = $this-&gt;gateway-&gt;charge($cents);
+        $this-&gt;notifier-&gt;notify($ok ? 'Paid ' . $cents / 100 : 'The payment did not go through');
+
+        return $ok;
+    }
+}
+
+// fakes: no internet, no money
+final class FakeGateway implements PaymentGateway
+{
+    public function __construct(private int $balance) {}
+
+    public function charge(int $cents): bool
+    {
+        if ($cents &gt; $this-&gt;balance) return false;
+        $this-&gt;balance -= $cents;
+        return true;
+    }
+}
+final class Memory implements Notifier
+{
+    public array $messages = [];
+    public function notify(string $text): void { $this-&gt;messages[] = $text; }
+}
+
+$checkout = new Checkout(new FakeGateway(balance: 30000), $notes = new Memory());
+$checkout-&gt;pay(24050);
+$checkout-&gt;pay(24050);
+
+print_r($notes-&gt;messages);</textarea>
+<button type="button" id="run">▶ Run</button>
+<span id="status" role="status">A saved result. Run downloads PHP (3–5 MB)</span>
+<pre id="output" tabindex="0">
+Array
+(
+    [0] =&gt; Paid 240.5
+    [1] =&gt; The payment did not go through
+)
+</pre>
+  <script src="script.js"></script>
+</body>
+</html>
